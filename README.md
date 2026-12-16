@@ -4,4 +4,4 @@ oblika:
 - pregled stanja nalog za naprej:
 
 
-hhghghghg
+hhghghghgjAJ
