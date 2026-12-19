@@ -1,0 +1,25 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests (placeholder)
+        run: echo "Ni se kode za testiranje - CI uspesno pripravljen."
+
+      - name: Build Docker image (if Dockerfile exists)
+        run: |
+          if [ -f Dockerfile ]; then
+            docker build -t app-test .
+          else
+            echo "Dockerfile se ne obstaja - preskakujem gradnjo."
+          fi
