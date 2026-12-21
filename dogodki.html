@@ -1,0 +1,91 @@
+<!---setting up dogodki (ime, tip, clani, datum, cena, opis, lokacija, prevoz)--->
+ <!DOCTYPE html>
+ <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Upravljanje dogodkov</title>
+
+        <link rel="stylesheet" href="dogodki.css">
+        <script src="script.js"></script>
+    </head>
+    <body>
+        <main class="dogodek">
+            <h1>Dogodki</h1>
+            <form action="xy.php" method="post" class="formD">
+                <div class="groupD">
+                    <label for="nameD">Ime dogodka:</label> <!--vpises sam-->
+                    <input type="text" id="nameD" name="nameD">
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="typeD">Tip dogodka:</label> <!--dropdown z moznostjo drugo-->
+                    <select id="typeD" name="typeD">
+                        <option value="potovanje">Potovanje</option>
+                        <option value="izlet">Izlet</option>
+                        <option value="kino">Obis kina</option>
+                        <option value="nakupovanje">Nakupovanje</option>
+                        <option value="piknik">Piknik</option>
+                        <option value="drugo">Drugo</option>
+                    </select>
+
+                    <div id="otherType">
+                        <label for="otherType">Vnesi tip dogodka:</label>
+                        <input type="text" id="otherType" name="otherType">
+                    </div>
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="membersD">Člani dogodka:</label> <!--dropdown-->
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="startD">Začetek dogodka:</label> <!--calendar menu z zactkom in koncem-->
+                    <input type="date" id="startD" name="startD">
+                    <label for="endD">Konec dogodka:</label>
+                    <input type="date" id="endD" name="endD">
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="priceD">Cena dogodka:</label> <!--vpises sam-->
+                    <input type="number" id="priceD" name="priceD">
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="descriptionD">Opis dogodka:</label> <!--vpises sam-->
+                    <textarea id="descriptionD" name="descriptionD"></textarea>
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="locationD">Lokacija dogodka:</label> <!--vpises sam-->
+                    <input type="text" id="locationD" name="locationD">
+                    <br>
+                </div>
+
+                <div class="groupD">
+                    <label for="transportD">prevoz na lokacijo dogodka</label> <!--dropdown z moznostjo drugo-->
+                    <select id="transportD" name="transportD">
+                        <option value="pes">Peš</option>
+                        <option value="javniPrevoz">Javni prevoz</option>
+                        <option value="avto">Avto</option>
+                        <option value="letalo">Letalo</option>
+                        <option value="drugo">Drugo</option>
+                    </select>
+                    <br>
+                </div>
+            
+                <input type="submit" value="Ustvari dogodek">
+            </form>
+        </class>
+    </body>
+ </html>
+
+ <!--Pri tipu dogodka možnost »Drugo« naj odpre dodatno tekstovno polje, v katerega uporabnik vpiše svoj tip dogodka.
+Pri datumu zaključka nastavite, da ne more biti pred datumom začetka. To lahko pozneje uredite z JavaScriptom.-->

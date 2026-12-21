@@ -1,0 +1,22 @@
+/*to vse samo default setting up*/
+.dogodek {
+    margin: 40px;
+}
+
+.dogodek h1 {
+    text-align: center;
+}
+
+.formD {
+    display: flex;
+    flex-direction: column;
+}
+
+.groupD {
+    display: flex;
+    flex-direction: column;
+}
+
+.groupD input, select, textarea {
+    box-sizing: border-box;
+}
