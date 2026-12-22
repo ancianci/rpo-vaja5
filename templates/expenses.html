@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanTogether – Upravljanje stroškov</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --error-bg: #fee2e2;
+            --error-text: #991b1b;
+            --badge-bg: #eff6ff;
+            --badge-text: #1e40af;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 3rem;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        header p {
+            margin: 0.25rem 0 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .status-link {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-decoration: none;
+            padding: 0.4rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--card);
+        }
+
+        .alert {
+            display: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .alert.success { display: block; background: var(--success-bg); color: var(--success-text); }
+        .alert.error { display: block; background: var(--error-bg); color: var(--error-text); }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h2 {
+            margin: 0 0 1rem;
+            font-size: 1.1rem;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .metric-sub {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        .breakdown-list {
+            list-style: none;
+            margin: 0.5rem 0 0;
+            padding: 0;
+            font-size: 0.88rem;
+        }
+
+        .breakdown-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.2rem 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .breakdown-list li:last-child { border-bottom: none; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 0.85rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--text);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.2);
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-secondary:hover { background: #cbd5e1; }
+
+        .btn-sm {
+            padding: 0.32rem 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 0.4rem;
+        }
+
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: var(--danger-hover); }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+            align-items: end;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.6rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: #f8fafc;
+        }
+
+        .amount-cell {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            text-transform: capitalize;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: nowrap;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>PlanTogether – Upravljanje stroškov</h1>
+            <p>Dodajanje, urejanje, brisanje, filtriranje in izračun skupnih stroškov skupinskih dogodkov.</p>
+        </div>
+        <a class="status-link" href="/health" target="_blank">API status (/health)</a>
+    </header>
+
+    <div id="alert" class="alert" role="status"></div>
+
+    <section class="summary-grid" aria-label="Povzetek stroškov">
+        <div class="card">
+            <div class="metric-label" id="summary-scope-label">Skupni stroški (vsi dogodki)</div>
+            <div class="metric-value" id="summary-total">0,00 €</div>
+            <div class="metric-sub" id="summary-count">0 stroškov</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Filtrirana vsota</div>
+            <div class="metric-value" id="filtered-total">0,00 €</div>
+            <div class="metric-sub" id="filtered-count">0 prikazanih</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Po plačnikih</div>
+            <ul class="breakdown-list" id="summary-by-payer">
+                <li class="muted">Ni podatkov</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="metric-label">Po kategorijah</div>
+            <ul class="breakdown-list" id="summary-by-category">
+                <li class="muted">Ni podatkov</li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="layout">
+        <section class="card">
+            <h2 id="form-heading">Dodaj strošek</h2>
+            <form id="expense-form">
+                <input type="hidden" id="expense-id" value="">
+
+                <div class="form-group">
+                    <label for="event_id">Dogodek *</label>
+                    <input type="text" id="event_id" list="events-datalist" placeholder="npr. piknik-2026" required>
+                    <datalist id="events-datalist"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Naziv stroška *</label>
+                    <input type="text" id="title" placeholder="npr. Pijača in prigrizki" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="amount">Znesek (€) *</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="payer">Plačnik *</label>
+                        <input type="text" id="payer" placeholder="npr. Andrej" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Kategorija *</label>
+                        <select id="category" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense_date">Datum</label>
+                        <input type="date" id="expense_date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Opis (neobvezno)</label>
+                    <textarea id="description" rows="2" placeholder="Dodatne opombe ..."></textarea>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary" id="submit-btn">Dodaj strošek</button>
+                    <button type="button" class="btn-secondary" id="cancel-edit-btn" style="display:none;">Prekliči</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Seznam stroškov</h2>
+
+            <div class="filters">
+                <div>
+                    <label for="filter-event">Dogodek</label>
+                    <input type="text" id="filter-event" list="events-datalist" placeholder="Vsi dogodki">
+                </div>
+                <div>
+                    <label for="filter-category">Kategorija</label>
+                    <select id="filter-category">
+                        <option value="">Vse kategorije</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="filter-payer">Plačnik</label>
+                    <input type="text" id="filter-payer" placeholder="Vsi plačniki">
+                </div>
+                <div>
+                    <label for="filter-query">Iskanje</label>
+                    <input type="text" id="filter-query" placeholder="Naziv ali opis">
+                </div>
+                <div>
+                    <button type="button" class="btn-secondary" id="reset-filters-btn" style="width:100%;">Počisti filtre</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dogodek</th>
+                            <th>Strošek</th>
+                            <th>Kategorija</th>
+                            <th>Plačnik</th>
+                            <th>Datum</th>
+                            <th>Znesek</th>
+                            <th>Dejanja</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenses-tbody">
+                        <tr><td colspan="7" class="empty-state">Nalaganje stroškov ...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    const alertBox = document.getElementById("alert");
+    const form = document.getElementById("expense-form");
+    const formHeading = document.getElementById("form-heading");
+    const submitBtn = document.getElementById("submit-btn");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const tbody = document.getElementById("expenses-tbody");
+    const eventsDatalist = document.getElementById("events-datalist");
+
+    const filterEvent = document.getElementById("filter-event");
+    const filterCategory = document.getElementById("filter-category");
+    const filterPayer = document.getElementById("filter-payer");
+    const filterQuery = document.getElementById("filter-query");
+    const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+    let currentExpenses = [];
+
+    function formatEur(value) {
+        return Number(value || 0).toLocaleString("sl-SI", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " €";
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text ?? "";
+        return div.innerHTML;
+    }
+
+    function showAlert(message, type = "success") {
+        alertBox.textContent = message;
+        alertBox.className = "alert " + type;
+        window.clearTimeout(showAlert._timer);
+        showAlert._timer = window.setTimeout(() => {
+            alertBox.className = "alert";
+        }, 4000);
+    }
+
+    function setTodayDefault() {
+        const dateInput = document.getElementById("expense_date");
+        if (!dateInput.value) {
+            dateInput.value = new Date().toISOString().slice(0, 10);
+        }
+    }
+
+    function resetForm() {
+        form.reset();
+        document.getElementById("expense-id").value = "";
+        formHeading.textContent = "Dodaj strošek";
+        submitBtn.textContent = "Dodaj strošek";
+        cancelEditBtn.style.display = "none";
+        setTodayDefault();
+    }
+
+    function populateEditForm(expense) {
+        document.getElementById("expense-id").value = expense.id;
+        document.getElementById("event_id").value = expense.event_id;
+        document.getElementById("title").value = expense.title;
+        document.getElementById("amount").value = expense.amount;
+        document.getElementById("payer").value = expense.payer;
+        document.getElementById("category").value = expense.category;
+        document.getElementById("expense_date").value = expense.expense_date;
+        document.getElementById("description").value = expense.description || "";
+        formHeading.textContent = "Uredi strošek #" + expense.id;
+        submitBtn.textContent = "Shrani spremembe";
+        cancelEditBtn.style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderBreakdown(elementId, data) {
+        const el = document.getElementById(elementId);
+        const entries = Object.entries(data || {});
+        if (!entries.length) {
+            el.innerHTML = '<li class="muted">Ni podatkov</li>';
+            return;
+        }
+        el.innerHTML = entries
+            .map(([k, v]) => `<li><span>${escapeHtml(k)}</span><strong>${formatEur(v)}</strong></li>`)
+            .join("");
+    }
+
+    async function loadEventsDatalist() {
+        const res = await fetch("/api/expenses/events");
+        if (!res.ok) return;
+        const data = await res.json();
+        eventsDatalist.innerHTML = (data.events || [])
+            .map(ev => `<option value="${escapeHtml(ev)}"></option>`)
+            .join("");
+    }
+
+    async function loadSummary() {
+        const ev = filterEvent.value.trim();
+        const url = ev
+            ? `/api/events/${encodeURIComponent(ev)}/expenses/summary`
+            : "/api/expenses/summary";
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById("summary-scope-label").textContent = ev
+            ? `Skupni stroški dogodka: ${ev}`
+            : "Skupni stroški (vsi dogodki)";
+        document.getElementById("summary-total").textContent = formatEur(data.total_amount);
+        document.getElementById("summary-count").textContent = `${data.expense_count} stroškov`;
+        renderBreakdown("summary-by-payer", data.by_payer);
+        renderBreakdown("summary-by-category", data.by_category);
+    }
+
+    async function loadExpenses() {
+        const params = new URLSearchParams();
+        if (filterEvent.value.trim()) params.set("event_id", filterEvent.value.trim());
+        if (filterCategory.value) params.set("category", filterCategory.value);
+        if (filterPayer.value.trim()) params.set("payer", filterPayer.value.trim());
+        if (filterQuery.value.trim()) params.set("q", filterQuery.value.trim());
+
+        const url = "/api/expenses" + (params.toString() ? "?" + params.toString() : "");
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+            showAlert(data.error || "Napaka pri nalaganju stroškov.", "error");
+            return;
+        }
+
+        currentExpenses = data.expenses || [];
+        document.getElementById("filtered-total").textContent = formatEur(data.filtered_total);
+        document.getElementById("filtered-count").textContent = `${data.count} prikazanih`;
+
+        if (!currentExpenses.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Ni najdenih stroškov.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = currentExpenses.map(exp => `
+            <tr>
+                <td><strong>${escapeHtml(exp.event_id)}</strong></td>
+                <td>
+                    <div>${escapeHtml(exp.title)}</div>
+                    ${exp.description ? `<div class="muted">${escapeHtml(exp.description)}</div>` : ""}
+                </td>
+                <td><span class="badge">${escapeHtml(exp.category)}</span></td>
+                <td>${escapeHtml(exp.payer)}</td>
+                <td>${escapeHtml(exp.expense_date)}</td>
+                <td class="amount-cell">${formatEur(exp.amount)}</td>
+                <td>
+                    <div class="actions">
+                        <button type="button" class="btn-secondary btn-sm" onclick="onEdit(${exp.id})">Uredi</button>
+                        <button type="button" class="btn-secondary btn-sm" onclick="onChangePayer(${exp.id})">Plačnik</button>
+                        <button type="button" class="btn-danger btn-sm" onclick="onDelete(${exp.id})">Izbriši</button>
+                    </div>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function refreshAll() {
+        await Promise.all([loadExpenses(), loadSummary(), loadEventsDatalist()]);
+    }
+
+    window.onEdit = function (id) {
+        const exp = currentExpenses.find(item => item.id === id);
+        if (exp) populateEditForm(exp);
+    };
+
+    window.onChangePayer = async function (id) {
+        const exp = currentExpenses.find(item => item.id === id);
+        if (!exp) return;
+        const newPayer = window.prompt("Vnesite novega plačnika za strošek '" + exp.title + "':", exp.payer);
+        if (newPayer === null) return;
+        const res = await fetch(`/api/expenses/${id}/payer`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ payer: newPayer })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showAlert(data.error || "Napaka pri spremembi plačnika.", "error");
+            return;
+        }
+        showAlert(`Plačnik posodobljen na '${data.payer}'.`);
+        await refreshAll();
+    };
+
+    window.onDelete = async function (id) {
+        const exp = currentExpenses.find(item => item.id === id);
+        if (!exp) return;
+        if (!window.confirm(`Ali res želite izbrisati strošek '${exp.title}' (${formatEur(exp.amount)})?`)) {
+            return;
+        }
+        const res = await fetch(`/api/expenses/${id}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) {
+            showAlert(data.error || "Napaka pri brisanju stroška.", "error");
+            return;
+        }
+        if (document.getElementById("expense-id").value === String(id)) {
+            resetForm();
+        }
+        showAlert("Strošek je bil izbrisan.");
+        await refreshAll();
+    };
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("expense-id").value;
+        const payload = {
+            event_id: document.getElementById("event_id").value,
+            title: document.getElementById("title").value,
+            amount: document.getElementById("amount").value,
+            payer: document.getElementById("payer").value,
+            category: document.getElementById("category").value,
+            expense_date: document.getElementById("expense_date").value,
+            description: document.getElementById("description").value
+        };
+
+        const url = id ? `/api/expenses/${id}` : "/api/expenses";
+        const method = id ? "PUT" : "POST";
+
+        const res = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showAlert(data.error || "Napaka pri shranjevanju stroška.", "error");
+            return;
+        }
+
+        showAlert(id ? "Strošek je bil uspešno posodobljen." : "Strošek je bil uspešno dodan.");
+        resetForm();
+        await refreshAll();
+    });
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    [filterEvent, filterCategory, filterPayer, filterQuery].forEach(el => {
+        el.addEventListener("input", () => {
+            loadExpenses();
+            loadSummary();
+        });
+        el.addEventListener("change", () => {
+            loadExpenses();
+            loadSummary();
+        });
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+        filterEvent.value = "";
+        filterCategory.value = "";
+        filterPayer.value = "";
+        filterQuery.value = "";
+        refreshAll();
+    });
+
+    setTodayDefault();
+    refreshAll();
+</script>
+</body>
+</html>
