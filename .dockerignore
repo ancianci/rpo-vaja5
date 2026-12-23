@@ -1,0 +1,29 @@
+# Git
+.git
+.gitignore
+
+# Python cache in virtualna okolja
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+venv
+.venv
+env
+
+# Okoljske spremenljivke in lokalne nastavitve
+.env
+.env.*
+
+# IDE in OS datoteke
+.vscode
+.idea
+*.swp
+.DS_Store
+
+# Dokumentacija in Docker datoteke
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
