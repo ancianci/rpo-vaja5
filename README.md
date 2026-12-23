@@ -77,3 +77,20 @@ Pričakovan odgovor na `/health`:
 
 - Pri zagonu z `docker compose up` je lokalna mapa projekta priklopljena v vsebnik (`.:/app`) in vklopljen `FLASK_DEBUG=1`, zato se spremembe v Python kodi uveljavijo samodejno brez ponovne gradnje slike.
 - Ob dodajanju novih knjižnic v `requirements.txt` sliko ponovno zgradite z ukazom `docker compose up --build`.
+Je aplikacija za organizacijo skupnih dogodkov (izleti, potovanja, druzenja) in deljenje stroskov
+lahko:
+- ustvarjas dogodke
+- dodajas udelezence
+- razdeljujes zadolzitve
+- belezis skupne stroske
+ostale funkcionalnosti:
+- prikaz medsebojnih dolgov
+- izracun deleza stroskov posameznega udelezenca
+
+# CI/CD
+
+Projekt uporablja **GitHub Actions** (`.github/workflows/ci.yml`), ki se samodejno sproži ob vsakem `push` in `pull_request` na vejo `main`.
+Workflow trenutno izvaja:
+- pripravo okolja in kodo (`actions/checkout@v4`),
+- testni korak (placeholder, dokler ni kode),
+- preverjanje gradnje Docker slike (če `Dockerfile` obstaja).
