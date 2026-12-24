@@ -92,5 +92,9 @@ ostale funkcionalnosti:
 Projekt uporablja **GitHub Actions** (`.github/workflows/ci.yml`), ki se samodejno sproži ob vsakem `push` in `pull_request` na vejo `main`.
 Workflow trenutno izvaja:
 - pripravo okolja in kodo (`actions/checkout@v4`),
-- testni korak (placeholder, dokler ni kode),
+- avtomatske teste (`unittest`),
 - preverjanje gradnje Docker slike (če `Dockerfile` obstaja).
+
+## Upravljanje uporabnikov
+
+Registracija, prijava, odjava in urejanje profila. Podrobnosti so v [docs/uporabniki.md](docs/uporabniki.md).

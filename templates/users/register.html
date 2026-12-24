@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Registracija{% endblock %}
+{% block content %}
+<h1>Registracija</h1>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Ime
+        <input name="name" value="{{ request.form.get('name', '') }}" autocomplete="name" required>
+    </label>
+    <label>E-pošta
+        <input type="email" name="email" value="{{ request.form.get('email', '') }}" autocomplete="email" required>
+    </label>
+    <label>Geslo
+        <input type="password" name="password" autocomplete="new-password" required>
+    </label>
+    <button>Registriraj se</button>
+</form>
+{% endblock %}

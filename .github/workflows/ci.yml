@@ -13,13 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run tests (placeholder)
-        run: echo "Ni se kode za testiranje - CI uspesno pripravljen."
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: |
+          pip install -r requirements.txt
+          python -m unittest discover -s tests -t . -v
 
       - name: Build Docker image (if Dockerfile exists)
         run: |
           if [ -f Dockerfile ]; then
             docker build -t app-test .
           else
-            echo "Dockerfile se ne obstaja - preskakujem gradnjo."
+            echo "Dockerfile ne obstaja - preskakujem gradnjo."
           fi
