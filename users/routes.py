@@ -20,6 +20,10 @@ def csrf_token():
 def template_globals():
     return {"csrf_token": csrf_token, "current_user": g.get("user")}
 
+@users_bp.before_app_request
+def load_user():
+    user_id = session.get("user_id")
+    g.user = repository.get_user(user_id) if user_id else None
 
 @users_bp.before_request
 def check_csrf():
@@ -42,6 +46,23 @@ def register():
         except ValueError as error:
             flash(str(error), "error")
             return render_template("users/register.html"), 400
-        flash("Registracija je uspela.", "success")
-        return redirect(url_for("index"))
+        flash("Registracija je uspela. Zdaj se prijavite.", "success")
+        return redirect(url_for("users.login"))
     return render_template("users/register.html")
+
+
+
+@users_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        user = repository.authenticate(
+            request.form.get("email", ""), request.form.get("password", "")
+        )
+        if user is None:
+            flash("Napačna e-pošta ali geslo.", "error")
+            return render_template("users/login.html"), 401
+        session.clear()
+        session["user_id"] = user["id"]
+        flash("Prijava je uspela.", "success")
+        return redirect(url_for("index"))
+    return render_template("users/login.html")

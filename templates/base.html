@@ -9,7 +9,12 @@
 <body>
     <nav>
         <a href="{{ url_for('index') }}"><strong>PlanTogether</strong></a>
+        {% if current_user %}
+        <span>{{ current_user.name }}</span>
+        {% else %}
+        <a href="{{ url_for('users.login') }}">Prijava</a>
         <a href="{{ url_for('users.register') }}">Registracija</a>
+        {% endif %}
     </nav>
     <main>
         {% for category, message in get_flashed_messages(with_categories=true) %}
