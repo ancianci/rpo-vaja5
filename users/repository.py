@@ -4,9 +4,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
 
+from .validation import validate_email, validate_name, validate_password
 
 def create_user(name, email, password):
-    email = email.strip().lower()
+    name = validate_name(name)
+    email = validate_email(email)
+    password = validate_password(password)
     db = get_db()
     try:
         cursor = db.execute(
@@ -31,10 +34,9 @@ def authenticate(email, password):
         return user
     return None
 
-
-
 def update_profile(user_id, name, email):
-    email = email.strip().lower()
+    name = validate_name(name)
+    email = validate_email(email)
     db = get_db()
     try:
         db.execute(
@@ -44,11 +46,11 @@ def update_profile(user_id, name, email):
         raise ValueError("Uporabnik s tem e-poštnim naslovom že obstaja.")
     db.commit()
 
-
 def change_password(user_id, current_password, new_password):
     user = get_user(user_id)
     if not check_password_hash(user["password_hash"], current_password):
         raise ValueError("Trenutno geslo ni pravilno.")
+    new_password = validate_password(new_password)
     db = get_db()
     db.execute(
         "UPDATE users SET password_hash = ? WHERE id = ?",
