@@ -10,7 +10,7 @@
     <nav>
         <a href="{{ url_for('index') }}"><strong>PlanTogether</strong></a>
         {% if current_user %}
-        <span>{{ current_user.name }}</span>
+        <a href="{{ url_for('users.profile') }}">{{ current_user.name }}</a>
         <form method="post" action="{{ url_for('users.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button>Odjava</button>

@@ -33,6 +33,17 @@ def check_csrf():
         if not expected or not secrets.compare_digest(expected.encode(), sent.encode()):
             abort(400, "Neveljaven obrazec. Osvežite stran in poskusite znova.")
 
+def login_required(view):
+    """Neprijavljenega uporabnika preusmeri na prijavo."""
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None:
+            flash("Za ogled te strani se prijavite.", "error")
+            return redirect(url_for("users.login"))
+        return view(*args, **kwargs)
+
+    return wrapped
 
 @users_bp.route("/register", methods=["GET", "POST"])
 def register():
@@ -72,3 +83,34 @@ def logout():
     session.clear()
     flash("Odjava je uspela.", "success")
     return redirect(url_for("index"))
+
+@users_bp.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    if request.method == "POST":
+        try:
+            repository.update_profile(
+                g.user["id"], request.form.get("name", ""), request.form.get("email", "")
+            )
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_template("users/profile.html"), 400
+        flash("Profil je posodobljen.", "success")
+        return redirect(url_for("users.profile"))
+    return render_template("users/profile.html")
+
+
+@users_bp.route("/profile/password", methods=["POST"])
+@login_required
+def password():
+    try:
+        repository.change_password(
+            g.user["id"],
+            request.form.get("current_password", ""),
+            request.form.get("new_password", ""),
+        )
+    except ValueError as error:
+        flash(str(error), "error")
+        return render_template("users/profile.html"), 400
+    flash("Geslo je spremenjeno.", "success")
+    return redirect(url_for("users.profile"))

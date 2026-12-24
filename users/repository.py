@@ -30,3 +30,28 @@ def authenticate(email, password):
     if user and check_password_hash(user["password_hash"], password):
         return user
     return None
+
+
+
+def update_profile(user_id, name, email):
+    email = email.strip().lower()
+    db = get_db()
+    try:
+        db.execute(
+            "UPDATE users SET name = ?, email = ? WHERE id = ?", (name, email, user_id)
+        )
+    except sqlite3.IntegrityError:
+        raise ValueError("Uporabnik s tem e-poštnim naslovom že obstaja.")
+    db.commit()
+
+
+def change_password(user_id, current_password, new_password):
+    user = get_user(user_id)
+    if not check_password_hash(user["password_hash"], current_password):
+        raise ValueError("Trenutno geslo ni pravilno.")
+    db = get_db()
+    db.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (generate_password_hash(new_password), user_id),
+    )
+    db.commit()
