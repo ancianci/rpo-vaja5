@@ -11,6 +11,10 @@
         <a href="{{ url_for('index') }}"><strong>PlanTogether</strong></a>
         {% if current_user %}
         <span>{{ current_user.name }}</span>
+        <form method="post" action="{{ url_for('users.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button>Odjava</button>
+        </form>
         {% else %}
         <a href="{{ url_for('users.login') }}">Prijava</a>
         <a href="{{ url_for('users.register') }}">Registracija</a>

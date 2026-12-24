@@ -66,3 +66,9 @@ def login():
         flash("Prijava je uspela.", "success")
         return redirect(url_for("index"))
     return render_template("users/login.html")
+
+@users_bp.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("Odjava je uspela.", "success")
+    return redirect(url_for("index"))
