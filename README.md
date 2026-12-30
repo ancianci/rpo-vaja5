@@ -94,3 +94,7 @@ Workflow trenutno izvaja:
 - pripravo okolja in kodo (`actions/checkout@v4`),
 - testni korak (placeholder, dokler ni kode),
 - preverjanje gradnje Docker slike (če `Dockerfile` obstaja).
+
+## Skupna aplikacijska infrastruktura
+
+- [Tehnicna dokumentacija in navodila za integracijo](docs/infrastruktura.md)
