@@ -10,7 +10,13 @@ Projekt uporablja Docker za zagotavljanje enotnega razvojnega okolja za vse čla
 
 | Datoteka | Namen |
 | --- | --- |
-| `app.py` | Minimalna spletna aplikacija Flask (`/` in `/health`) |
+| `app.py` | Glavna Flask aplikacija |
+| `db.py` | Povezava in inicializacija skupne podatkovne baze |
+| `schema.sql` | Skupna podatkovna shema |
+| `templates/` | Skupne HTML predloge |
+| `static/` | Skupno oblikovanje aplikacije |
+| `tests/` | Avtomatizirani testi |
+| `docs/` | Tehnična dokumentacija |
 | `requirements.txt` | Seznam Python odvisnosti projekta |
 | `Dockerfile` | Navodila za gradnjo Docker slike |
 | `.dockerignore` | Datoteke in mape, izključene pri gradnji slike |
@@ -91,10 +97,13 @@ ostale funkcionalnosti:
 
 Projekt uporablja **GitHub Actions** (`.github/workflows/ci.yml`), ki se samodejno sproži ob vsakem `push` in `pull_request` na vejo `main`.
 Workflow trenutno izvaja:
-- pripravo okolja in kodo (`actions/checkout@v4`),
-- testni korak (placeholder, dokler ni kode),
+- pridobivanje kode (`actions/checkout@v4`),
+- pripravo okolja Python 3.12 (`actions/setup-python@v5`),
+- namestitev odvisnosti iz `requirements.txt`,
+- izvajanje avtomatiziranih testov (`unittest`),
 - preverjanje gradnje Docker slike (če `Dockerfile` obstaja).
 
 ## Skupna aplikacijska infrastruktura
 
-- [Tehnicna dokumentacija in navodila za integracijo](docs/infrastruktura.md)
+- [Tehnična dokumentacija in navodila za integracijo](docs/infrastruktura.md)
+- [Podatkovni model in ER diagram](docs/podatkovni-model.md)
