@@ -1,6 +1,6 @@
 import os
 import secrets
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 from db import init_app, init_db
 
 def create_app(test_config=None):
@@ -30,43 +30,14 @@ def create_app(test_config=None):
     # Registracija Blueprintov posameznih modulov
 
     # Zacetna stran aplikacije
+    @app.context_processor
+    def inject_available_endpoints():
+        return {
+            "available_endpoints": set(app.view_functions)
+        }
     @app.route("/")
     def index():
-        return """
-        <!DOCTYPE html>
-        <html lang="sl">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>PlanTogether</title>
-            <style>
-                body {
-                    font-family: system-ui, -apple-system, sans-serif;
-                    max-width: 680px;
-                    margin: 4rem auto;
-                    padding: 0 1.5rem;
-                    color: #1f2937;
-                    line-height: 1.6;
-                }
-                .badge {
-                    display: inline-block;
-                    background: #dcfce7;
-                    color: #166534;
-                    padding: 0.25rem 0.75rem;
-                    border-radius: 9999px;
-                    font-size: 0.875rem;
-                    font-weight: 600;
-                }
-            </style>
-        </head>
-        <body>
-            <span class="badge">Docker okolje deluje</span>
-            <h1>PlanTogether</h1>
-            <p>Spletna aplikacija za organizacijo skupinskih dogodkov in deljenje stroškov.</p>
-            <p>Status API: <a href="/health">/health</a></p>
-        </body>
-        </html>
-        """
+        return render_template("index.html")
 
     # Preverjanje stanja aplikacije
     @app.route("/health")
