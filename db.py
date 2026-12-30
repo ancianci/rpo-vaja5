@@ -34,3 +34,17 @@ def init_app(app):
     """Registrira zapiranje povezave v Flask aplikaciji."""
 
     app.teardown_appcontext(close_db)
+
+def init_db(app):
+    """Inicializira skupno podatkovno bazo."""
+
+    with app.app_context():
+        db = get_db()
+
+        schema_path = Path(__file__).resolve().parent / "schema.sql"
+
+        db.executescript(
+            schema_path.read_text(encoding="utf-8-sig")
+        )
+
+        db.commit()
