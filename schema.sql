@@ -105,6 +105,43 @@ CREATE TABLE IF NOT EXISTS votes (
 );
 
 -- ========================================
+-- DELITEV STROSKOV IN PORAVNAVE (Ajda)
+-- ========================================
+
+CREATE TABLE IF NOT EXISTS expense_shares (
+    expense_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    amount_cents INTEGER NOT NULL
+        CHECK (typeof(amount_cents) = 'integer'
+               AND amount_cents >= 0),
+
+    PRIMARY KEY (expense_id, user_id),
+
+    FOREIGN KEY (expense_id) REFERENCES expenses(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS settlements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL,
+    debtor_id INTEGER NOT NULL,
+    creditor_id INTEGER NOT NULL,
+    amount_cents INTEGER NOT NULL
+        CHECK (typeof(amount_cents) = 'integer'
+               AND amount_cents > 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    paid_at TEXT,
+
+    CHECK (debtor_id != creditor_id),
+
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (debtor_id) REFERENCES users(id),
+    FOREIGN KEY (creditor_id) REFERENCES users(id)
+);
+
+-- ========================================
 -- INDEKSI ZA HITREJSE POIZVEDBE
 -- ========================================
 
@@ -128,3 +165,15 @@ ON poll_options (poll_id);
 
 CREATE INDEX IF NOT EXISTS idx_votes_option_id
 ON votes (option_id);
+
+CREATE INDEX IF NOT EXISTS idx_expense_shares_user_id
+ON expense_shares (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_settlements_event_id
+ON settlements (event_id);
+
+CREATE INDEX IF NOT EXISTS idx_settlements_debtor_id
+ON settlements (debtor_id);
+
+CREATE INDEX IF NOT EXISTS idx_settlements_creditor_id
+ON settlements (creditor_id);
