@@ -142,6 +142,28 @@ CREATE TABLE IF NOT EXISTS settlements (
 );
 
 -- ========================================
+-- UPRAVLJANJE ZADOLZITEV (Tarek)
+-- ========================================
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    assigned_to INTEGER,
+    creator_id INTEGER NOT NULL,
+    due_date TEXT,
+    status TEXT NOT NULL DEFAULT 'todo'
+        CHECK (status IN ('todo', 'in_progress', 'done')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TEXT,
+
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (assigned_to) REFERENCES users(id),
+    FOREIGN KEY (creator_id) REFERENCES users(id)
+);
+
+-- ========================================
 -- INDEKSI ZA HITREJSE POIZVEDBE
 -- ========================================
 
@@ -177,3 +199,12 @@ ON settlements (debtor_id);
 
 CREATE INDEX IF NOT EXISTS idx_settlements_creditor_id
 ON settlements (creditor_id);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_event_id
+ON tasks (event_id);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_assigned_to
+ON tasks (assigned_to);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_status
+ON tasks (status);
