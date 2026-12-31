@@ -2,4 +2,11 @@
 
 {% block content %}
 <h1>Udeleženci</h1>
+
+{% for participant in participants %}
+<p>{{ participant.name }} - {{ participant.title }} ({{ participant.status }})</p>
+{% else %}
+<p>Ni udeležencev.</p>
+{% endfor %}
+
 {% endblock %}
