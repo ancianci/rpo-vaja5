@@ -28,4 +28,7 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 
+# Lokalna podatkovna baza
 instance/
+**/*.db
+**/*.db-*

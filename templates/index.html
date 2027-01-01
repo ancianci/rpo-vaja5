@@ -1,5 +1,52 @@
 {% extends "base.html" %}
+
+{% block title %}Domov | PlanTogether{% endblock %}
+
+{% block main_class %}main-wide{% endblock %}
+
 {% block content %}
-<h1>PlanTogether</h1>
-<p>Spletna aplikacija za organizacijo skupinskih dogodkov in deljenje stroškov.</p>
+
+<h1>Dobrodošli v PlanTogether</h1>
+
+<p>
+    Spletna aplikacija za organizacijo skupinskih
+    dogodkov in deljenje stroškov.
+</p>
+
+<div class="module-grid">
+
+    <section class="module-card">
+        <h2>Dogodki</h2>
+        <p>Ustvarjanje in organizacija skupinskih dogodkov.</p>
+    </section>
+
+    <section class="module-card">
+        <h2>Udeleženci</h2>
+        <p>Upravljanje udeležencev in glasovanj.</p>
+    </section>
+
+    <section class="module-card">
+        <h2>Stroški</h2>
+        <p>Beleženje in pregled skupnih stroškov.</p>
+    </section>
+
+    <section class="module-card">
+        <h2>Poravnave</h2>
+        <p>Delitev stroškov in poravnava dolgov.</p>
+    </section>
+
+    <section class="module-card">
+        <h2>Zadolžitve</h2>
+        <p>Razdeljevanje in spremljanje zadolžitev.</p>
+    </section>
+
+    <section class="module-card">
+        <h2>Statistika</h2>
+        <p>Pregled aktivnosti in stroškov dogodkov.</p>
+    </section>
+
+</div>
+
+<p>Status API: <a href="{{ url_for('health') }}">/health</a></p>
+
 {% endblock %}

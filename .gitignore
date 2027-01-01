@@ -20,4 +20,6 @@ env/
 *.swp
 .DS_Store
 
+# Lokalna podatkovna baza
 instance/
+*.db
