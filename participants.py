@@ -14,4 +14,5 @@ def index():
         JOIN events ON events.id = participants.event_id
         """
     ).fetchall()
-    return render_template("participants.html", participants=participants)
+    events = db.execute("SELECT id, title FROM events").fetchall()
+    return render_template("participants.html", participants=participants, events=events)
