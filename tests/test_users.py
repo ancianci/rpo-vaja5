@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 from app import create_app
-from users.db import get_db
+from db import get_db
 
 
 class UsersTest(unittest.TestCase):

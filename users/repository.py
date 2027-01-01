@@ -2,7 +2,7 @@ import sqlite3
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import get_db
+from db import get_db
 
 from .validation import validate_email, validate_name, validate_password
 
