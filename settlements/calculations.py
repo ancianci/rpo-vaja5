@@ -90,3 +90,58 @@ def calculate_balances(participant_ids, expenses):
         }
 
     return balances
+
+# Izracun medsebojnih dolgov
+
+def calculate_debts(balances):
+
+    amounts = {
+        user_id: data["balance_cents"]
+        for user_id, data in balances.items()
+    }
+
+    if any(type(amount) is not int for amount in amounts.values()):
+        raise ValueError("Saldo mora biti izrazen v centih.")
+
+    if sum(amounts.values()) != 0:
+        raise ValueError("Vsota saldov mora biti 0.")
+
+    debtors = []
+    creditors = []
+
+    for user_id, balance in sorted(amounts.items()):
+
+        if balance < 0:
+            debtors.append([user_id, -balance])
+
+        elif balance > 0:
+            creditors.append([user_id, balance])
+
+    debts = []
+
+    i = 0
+    j = 0
+
+    while i < len(debtors) and j < len(creditors):
+
+        debtor_id, debt = debtors[i]
+        creditor_id, credit = creditors[j]
+
+        amount = min(debt, credit)
+
+        debts.append({
+            "debtor_id": debtor_id,
+            "creditor_id": creditor_id,
+            "amount_cents": amount
+        })
+
+        debtors[i][1] -= amount
+        creditors[j][1] -= amount
+
+        if debtors[i][1] == 0:
+            i += 1
+
+        if creditors[j][1] == 0:
+            j += 1
+
+    return debts

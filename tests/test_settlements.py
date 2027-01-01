@@ -5,7 +5,8 @@ import unittest
 from settlements.calculations import (
     split_expense,
     calculate_paid,
-    calculate_balances
+    calculate_balances,
+    calculate_debts
 )
 
 class TestSplitExpense(unittest.TestCase):
@@ -126,5 +127,63 @@ class TestCalculatePaid(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_paid([1, 1, 2], [])
 
+class TestCalculateDebts(unittest.TestCase):
+
+    def test_basic_debts(self):
+        balances = calculate_balances(
+            [1, 2, 3],
+            [(1, 6000), (2, 3000), (1, 1500)]
+        )
+
+        result = calculate_debts(balances)
+
+        self.assertEqual(result, [
+            {
+                "debtor_id": 2,
+                "creditor_id": 1,
+                "amount_cents": 500
+            },
+            {
+                "debtor_id": 3,
+                "creditor_id": 1,
+                "amount_cents": 3500
+            }
+        ])
+
+    def test_no_debts(self):
+        balances = calculate_balances(
+            [1, 2], [(1, 5000), (2, 5000)]
+        )
+
+        self.assertEqual(calculate_debts(balances), [])
+
+    def test_multiple_creditors(self):
+        balances = {
+            1: {"balance_cents": 3000},
+            2: {"balance_cents": 2000},
+            3: {"balance_cents": -5000}
+        }
+
+        result = calculate_debts(balances)
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(
+            sum(debt["amount_cents"] for debt in result),
+            5000
+        )
+
+    def test_invalid_balances(self):
+        balances = {
+            1: {"balance_cents": 1000},
+            2: {"balance_cents": -500}
+        }
+
+        with self.assertRaises(ValueError):
+            calculate_debts(balances)
+
+    def test_empty_balances(self):
+        self.assertEqual(calculate_debts({}), [])
+
+        
 if __name__ == "__main__":
     unittest.main()
