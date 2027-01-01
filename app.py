@@ -3,6 +3,7 @@ import secrets
 from flask import Flask, jsonify, render_template
 from db import init_app, init_db
 from users import users_bp
+from expenses import expenses_bp
 
 def create_app(test_config=None):
     """Ustvari in konfigurira skupno Flask aplikacijo."""
@@ -30,6 +31,7 @@ def create_app(test_config=None):
 
     # Registracija Blueprintov posameznih modulov
     app.register_blueprint(users_bp)
+    app.register_blueprint(expenses_bp)
 
     # Zacetna stran aplikacije
     @app.context_processor
