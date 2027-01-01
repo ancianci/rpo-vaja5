@@ -2,7 +2,7 @@
 
 import unittest
 
-from settlements.calculations import split_expense
+from settlements.calculations import split_expense, calculate_paid
 
 
 class TestSplitExpense(unittest.TestCase):
@@ -50,3 +50,35 @@ class TestSplitExpense(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCalculatePaid(unittest.TestCase):
+
+    def test_multiple_expenses(self):
+        result = calculate_paid(
+            [1, 2, 3],
+            [(1, 6000), (2, 3000), (1, 1500)]
+        )
+
+        self.assertEqual(result, {
+            1: 7500,
+            2: 3000,
+            3: 0
+        })
+
+    def test_no_expenses(self):
+        result = calculate_paid([1, 2, 3], [])
+
+        self.assertEqual(result, {1: 0, 2: 0, 3: 0})
+
+    def test_invalid_payer(self):
+        with self.assertRaises(ValueError):
+            calculate_paid([1, 2], [(3, 1000)])
+
+    def test_invalid_expense(self):
+        with self.assertRaises(ValueError):
+            calculate_paid([1, 2], [(1, -1000)])
+
+    def test_duplicate_participants(self):
+        with self.assertRaises(ValueError):
+            calculate_paid([1, 1, 2], [])
