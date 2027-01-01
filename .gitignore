@@ -10,11 +10,6 @@ venv/
 .venv/
 env/
 
-# SQLite database & Flask instance folder
-instance/
-*.db
-*.sqlite3
-
 # Environment variables
 .env
 .env.local
@@ -24,3 +19,7 @@ instance/
 .idea/
 *.swp
 .DS_Store
+
+# Lokalna podatkovna baza
+instance/
+*.db

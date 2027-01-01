@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any, Optional
 
-from .db import get_db
+from db import get_db
 
 CATEGORIES = (
     "hrana",

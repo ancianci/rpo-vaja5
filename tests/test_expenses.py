@@ -8,7 +8,11 @@ from app import create_app
 class ExpensesApiTestCase(unittest.TestCase):
     def setUp(self):
         self.db_fd, self.db_path = tempfile.mkstemp(suffix=".db")
-        self.app = create_app({"TESTING": True, "DATABASE": self.db_path})
+        self.app = create_app({
+            "TESTING": True,
+            "DATABASE": self.db_path,
+            "SECRET_KEY": "test-key",
+        })
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -37,7 +41,9 @@ class ExpensesApiTestCase(unittest.TestCase):
         for path in ("/", "/expenses"):
             res = self.client.get(path)
             self.assertEqual(res.status_code, 200)
-            self.assertIn("PlanTogether", res.get_data(as_text=True))
+            html = res.get_data(as_text=True)
+            self.assertIn("PlanTogether", html)
+            self.assertIn("/expenses", html)
 
     def test_create_and_get_expense(self):
         res = self._create_sample(amount="19.995")
