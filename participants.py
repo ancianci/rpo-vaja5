@@ -8,7 +8,7 @@ def index():
     db = get_db()
     participants = db.execute(
         """
-        SELECT users.name, events.title, participants.status
+        SELECT users.name, events.title, participants.status, participants.event_id, participants.user_id
         FROM participants
         JOIN users ON users.id = participants.user_id
         JOIN events ON events.id = participants.event_id
@@ -33,4 +33,13 @@ def add():
     
     db.execute("INSERT INTO participants (event_id, user_id) VALUES (?, ?)", (request.form["event_id"], user["id"]),)
     db.commit()
+    return redirect(url_for("participants.index"))
+
+@participants_bp.route("/participants/remove", methods=["POST"])
+def remove():
+    db = get_db()
+
+    db.execute("DELETE FROM participants WHERE event_id = ? AND user_id = ?", (request.form["event_id"], request.form["user_id"]),)
+    db.commit()
+    flash("OBVESTILO: Udeleženec je odstranjen.")
     return redirect(url_for("participants.index"))
