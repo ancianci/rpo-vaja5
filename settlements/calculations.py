@@ -56,3 +56,37 @@ def calculate_paid(participant_ids, expenses):
         paid[payer_id] += amount_cents
 
     return paid
+
+# Izracun osebnega financnega stanja
+
+def calculate_balances(participant_ids, expenses):
+
+    participant_ids = list(participant_ids)
+    expenses = list(expenses)
+
+    paid = calculate_paid(participant_ids, expenses)
+
+    total_shares = {
+        user_id: 0 for user_id in participant_ids
+    }
+
+    for payer_id, amount_cents in expenses:
+
+        shares = split_expense(
+            amount_cents, participant_ids
+        )
+
+        for user_id, share in shares.items():
+            total_shares[user_id] += share
+
+    balances = {}
+
+    for user_id in participant_ids:
+
+        balances[user_id] = {
+            "paid_cents": paid[user_id],
+            "share_cents": total_shares[user_id],
+            "balance_cents": paid[user_id] - total_shares[user_id]
+        }
+
+    return balances

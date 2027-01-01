@@ -2,8 +2,11 @@
 
 import unittest
 
-from settlements.calculations import split_expense, calculate_paid
-
+from settlements.calculations import (
+    split_expense,
+    calculate_paid,
+    calculate_balances
+)
 
 class TestSplitExpense(unittest.TestCase):
 
@@ -47,9 +50,49 @@ class TestSplitExpense(unittest.TestCase):
         with self.assertRaises(ValueError):
             split_expense(5000, [1, 1, 2])
 
+class TestCalculateBalances(unittest.TestCase):
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_positive_and_negative_balance(self):
+        result = calculate_balances(
+            [1, 2, 3],
+            [(1, 6000), (2, 3000), (1, 1500)]
+        )
+
+        self.assertEqual(result[1]["balance_cents"], 4000)
+        self.assertEqual(result[2]["balance_cents"], -500)
+        self.assertEqual(result[3]["balance_cents"], -3500)
+
+    def test_zero_balance(self):
+        result = calculate_balances(
+            [1, 2],
+            [(1, 5000), (2, 5000)]
+        )
+
+        self.assertEqual(result[1]["balance_cents"], 0)
+        self.assertEqual(result[2]["balance_cents"], 0)
+
+    def test_no_expenses(self):
+        result = calculate_balances([1, 2], [])
+
+        self.assertEqual(result[1]["balance_cents"], 0)
+        self.assertEqual(result[2]["balance_cents"], 0)
+
+    def test_sum_of_balances(self):
+        result = calculate_balances(
+            [1, 2, 3],
+            [(1, 10000)]
+        )
+
+        total = sum(
+            user["balance_cents"]
+            for user in result.values()
+        )
+
+        self.assertEqual(total, 0)
+
+    def test_invalid_payer(self):
+        with self.assertRaises(ValueError):
+            calculate_balances([1, 2], [(3, 1000)])
 
 
 class TestCalculatePaid(unittest.TestCase):
@@ -82,3 +125,6 @@ class TestCalculatePaid(unittest.TestCase):
     def test_duplicate_participants(self):
         with self.assertRaises(ValueError):
             calculate_paid([1, 1, 2], [])
+
+if __name__ == "__main__":
+    unittest.main()
