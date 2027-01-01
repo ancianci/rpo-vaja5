@@ -184,6 +184,5 @@ class TestCalculateDebts(unittest.TestCase):
     def test_empty_balances(self):
         self.assertEqual(calculate_debts({}), [])
 
-        
 if __name__ == "__main__":
     unittest.main()
