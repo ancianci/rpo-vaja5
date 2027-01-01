@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 from db import get_db
 
 participants_bp = Blueprint("participants", __name__)
@@ -16,3 +16,15 @@ def index():
     ).fetchall()
     events = db.execute("SELECT id, title FROM events").fetchall()
     return render_template("participants.html", participants=participants, events=events)
+
+@participants_bp.route("/participants", methods=["POST"])
+def add():
+    db = get_db()
+
+    user = db.execute("SELECT id FROM users WHERE email = ?", (request.form["email"],),).fetchone()
+    if user is None:
+        flash("OBVESTILO: uporabnik s tem e-naslovom ne obstaja.")
+        return redirect(url_for("participants.index"))
+    db.execute("INSERT INTO participants (event_id, user_id) VALUES (?, ?)", (request.form["event_id"], user["id"]),)
+    db.commit()
+    return redirect(url_for("participants.index"))
