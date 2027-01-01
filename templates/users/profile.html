@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<h1>Profil</h1>
+<form method="post" action="{{ url_for('users.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Ime
+        <input name="name" value="{{ request.form.get('name', current_user.name) }}" autocomplete="name" required>
+    </label>
+    <label>E-pošta
+        <input type="email" name="email" value="{{ request.form.get('email', current_user.email) }}" autocomplete="email" required>
+    </label>
+    <button>Shrani</button>
+</form>
+
+<h2>Sprememba gesla</h2>
+<form method="post" action="{{ url_for('users.password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Trenutno geslo
+        <input type="password" name="current_password" autocomplete="current-password" required>
+    </label>
+    <label>Novo geslo
+        <input type="password" name="new_password" autocomplete="new-password" required>
+    </label>
+    <button>Spremeni geslo</button>
+</form>
+{% endblock %}

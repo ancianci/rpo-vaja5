@@ -108,3 +108,7 @@ Workflow trenutno izvaja:
 - [Tehnična dokumentacija in navodila za integracijo](docs/infrastruktura.md)
 - [Podatkovni model in ER diagram](docs/podatkovni-model.md)
 - [Upravljanje stroškov](docs/stroski.md)
+
+## Upravljanje uporabnikov
+
+Registracija, prijava, odjava in urejanje profila. Podrobnosti so v [docs/uporabniki.md](docs/uporabniki.md).
