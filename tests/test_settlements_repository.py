@@ -10,7 +10,8 @@ from db import get_db
 from settlements.repository import (
     get_event_participants,
     get_event_expenses,
-    amount_to_cents
+    amount_to_cents,
+    calculate_event_summary
 )
 
 
@@ -142,6 +143,45 @@ class TestSettlementsRepository(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             get_event_expenses("izlet")
+
+
+    def test_event_summary(self):
+        self.add_expense("Ajda", 60)
+        self.add_expense("Ana", 20)
+
+        result = calculate_event_summary("izlet")
+
+        self.assertEqual(result["balances"][1]["balance_cents"], 2000)
+        self.assertEqual(result["balances"][2]["balance_cents"], -2000)
+
+        self.assertEqual(result["debts"], [
+            {
+                "debtor_id": 2,
+                "creditor_id": 1,
+                "amount_cents": 2000
+            }
+        ])
+
+    def test_summary_no_expenses(self):
+        result = calculate_event_summary("izlet")
+
+        self.assertEqual(result["debts"], [])
+        self.assertEqual(result["balances"][1]["balance_cents"], 0)
+        self.assertEqual(result["balances"][2]["balance_cents"], 0)
+
+    def test_summary_missing_event(self):
+        with self.assertRaises(ValueError):
+            calculate_event_summary("neobstojec")
+
+    def test_summary_no_participants(self):
+        self.db.execute(
+            "DELETE FROM participants WHERE event_id = ?",
+            ("izlet",)
+        )
+        self.db.commit()
+
+        with self.assertRaises(ValueError):
+            calculate_event_summary("izlet")
 
 
 if __name__ == "__main__":

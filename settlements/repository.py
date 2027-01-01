@@ -2,6 +2,11 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from db import get_db
 
+from settlements.calculations import (
+    calculate_balances,
+    calculate_debts
+)
+
 
 # Pridobivanje udelezencev dogodka
 
@@ -99,3 +104,37 @@ def get_event_expenses(event_id):
         })
 
     return expenses
+
+# Izracun financnega stanja dogodka
+
+def calculate_event_summary(event_id):
+    participants = get_event_participants(event_id)
+
+    if not participants:
+        raise ValueError("Dogodek nima potrjenih udelezencev.")
+
+    expenses = get_event_expenses(event_id)
+
+    participant_ids = [
+        participant["id"]
+        for participant in participants
+    ]
+
+    expense_inputs = [
+        (expense["payer_id"], expense["amount_cents"])
+        for expense in expenses
+    ]
+
+    balances = calculate_balances(
+        participant_ids,
+        expense_inputs
+    )
+
+    debts = calculate_debts(balances)
+
+    return {
+        "event_id": event_id,
+        "participants": participants,
+        "balances": balances,
+        "debts": debts
+    }
