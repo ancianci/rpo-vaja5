@@ -25,6 +25,12 @@ def add():
     if user is None:
         flash("OBVESTILO: uporabnik s tem e-naslovom ne obstaja.")
         return redirect(url_for("participants.index"))
+
+    existing = db.execute("SELECT 1 FROM participants WHERE event_id = ? AND user_id = ?", (request.form["event_id"], user["id"]),).fetchone()
+    if existing is not None:
+        flash("OBVESTILO: oseba je že dodana na ta dogodek.")
+        return redirect(url_for("participants.index"))
+    
     db.execute("INSERT INTO participants (event_id, user_id) VALUES (?, ?)", (request.form["event_id"], user["id"]),)
     db.commit()
     return redirect(url_for("participants.index"))
