@@ -22,12 +22,15 @@ CREATE TABLE IF NOT EXISTS expenses (
     event_id TEXT NOT NULL,
     title TEXT NOT NULL,
     amount REAL NOT NULL CHECK (amount > 0),
-    payer TEXT NOT NULL,
+    payer_id INTEGER NOT NULL,
     category TEXT NOT NULL DEFAULT 'ostalo',
     description TEXT NOT NULL DEFAULT '',
     expense_date TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+
+    FOREIGN KEY (event_id) REFERENCES events(id),
+    FOREIGN KEY (payer_id) REFERENCES users(id)
 );
 
 -- ========================================
@@ -173,8 +176,8 @@ ON expenses (event_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_category
 ON expenses (category);
 
-CREATE INDEX IF NOT EXISTS idx_expenses_payer
-ON expenses (payer);
+CREATE INDEX IF NOT EXISTS idx_expenses_payer_id
+ON expenses (payer_id);
 
 CREATE INDEX IF NOT EXISTS idx_participants_user_id
 ON participants (user_id);
