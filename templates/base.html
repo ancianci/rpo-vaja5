@@ -22,7 +22,7 @@
 
             <span class="nav-pending">Dogodki</span>
             <a href="{{ url_for('participants.index')}}">Udeleženci</a>
-            <span class="nav-pending">Stroški</span>
+            {% if 'expenses.expenses_page' in available_endpoints %}<a href="{{ url_for('expenses.expenses_page') }}">Stroški</a>{% else %}<span class="nav-pending">Stroški</span>{% endif %}
             <span class="nav-pending">Poravnave</span>
             <span class="nav-pending">Zadolžitve</span>
             <span class="nav-pending">Statistika</span>
