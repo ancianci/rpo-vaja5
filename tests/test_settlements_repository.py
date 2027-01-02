@@ -2,6 +2,7 @@
 
 import unittest
 import tempfile
+import sqlite3
 from pathlib import Path
 
 from app import create_app
@@ -64,15 +65,15 @@ class TestSettlementsRepository(unittest.TestCase):
 
         self.db.commit()
 
-    def add_expense(self, payer, amount):
+    def add_expense(self, payer_id, amount):
 
         cursor = self.db.execute("""
             INSERT INTO expenses
-            (event_id, title, amount, payer, expense_date,
+            (event_id, title, amount, payer_id, expense_date,
              created_at, updated_at)
             VALUES ('izlet', 'Hrana', ?, ?, '2027-01-05',
                     CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        """, (amount, payer))
+        """, (amount, payer_id))
 
         self.db.commit()
         return cursor.lastrowid
@@ -104,7 +105,7 @@ class TestSettlementsRepository(unittest.TestCase):
 
     def test_get_expenses(self):
 
-        expense_id = self.add_expense("Ajda", 12.35)
+        expense_id = self.add_expense(1, 12.35)
 
         result = get_event_expenses("izlet")
 
@@ -120,34 +121,37 @@ class TestSettlementsRepository(unittest.TestCase):
 
     def test_unknown_payer(self):
 
-        self.add_expense("Neznan", 10)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.add_expense(999, 10)
 
-        with self.assertRaises(ValueError):
-            get_event_expenses("izlet")
-
-    def test_ambiguous_payer(self):
+    def test_duplicate_payer_names(self):
 
         self.db.execute("""
             INSERT INTO users (name, email, password_hash)
             VALUES ('Ajda', 'druga@test.si', 'test_hash')
         """)
 
-        self.add_expense("Ajda", 10)
+        expense_id = self.add_expense(1, 10)
 
-        with self.assertRaises(ValueError):
-            get_event_expenses("izlet")
+        result = get_event_expenses("izlet")
+
+        self.assertEqual(result, [{
+            "id": expense_id,
+            "payer_id": 1,
+            "amount_cents": 1000
+        }])
 
     def test_pending_participant(self):
 
-        self.add_expense("Iva", 10)
+        self.add_expense(3, 10)
 
         with self.assertRaises(ValueError):
             get_event_expenses("izlet")
 
 
     def test_event_summary(self):
-        self.add_expense("Ajda", 60)
-        self.add_expense("Ana", 20)
+        self.add_expense(1, 60)
+        self.add_expense(2, 20)
 
         result = calculate_event_summary("izlet")
 

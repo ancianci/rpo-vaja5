@@ -69,7 +69,7 @@ def get_event_expenses(event_id):
     }
 
     rows = db.execute("""
-        SELECT id, payer, amount
+        SELECT id, payer_id, amount
         FROM expenses
         WHERE event_id = ?
         ORDER BY id
@@ -79,18 +79,7 @@ def get_event_expenses(event_id):
 
     for row in rows:
 
-        users = db.execute("""
-            SELECT id
-            FROM users
-            WHERE name = ?
-        """, (row["payer"],)).fetchall()
-
-        if len(users) != 1:
-            raise ValueError(
-                "Placnika ni mogoce enolicno identificirati."
-            )
-
-        payer_id = users[0]["id"]
+        payer_id = row["payer_id"]
 
         if payer_id not in participant_ids:
             raise ValueError(
