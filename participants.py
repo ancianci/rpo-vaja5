@@ -23,12 +23,12 @@ def add():
 
     user = db.execute("SELECT id FROM users WHERE email = ?", (request.form["email"],),).fetchone()
     if user is None:
-        flash("OBVESTILO: uporabnik s tem e-naslovom ne obstaja.")
+        flash("Uporabnik s tem e-naslovom ne obstaja.", "error")
         return redirect(url_for("participants.index"))
 
     existing = db.execute("SELECT 1 FROM participants WHERE event_id = ? AND user_id = ?", (request.form["event_id"], user["id"]),).fetchone()
     if existing is not None:
-        flash("OBVESTILO: oseba je že dodana na ta dogodek.")
+        flash("Oseba je že dodana na ta dogodek.", "error")
         return redirect(url_for("participants.index"))
     
     db.execute("INSERT INTO participants (event_id, user_id) VALUES (?, ?)", (request.form["event_id"], user["id"]),)
@@ -41,5 +41,5 @@ def remove():
 
     db.execute("DELETE FROM participants WHERE event_id = ? AND user_id = ?", (request.form["event_id"], request.form["user_id"]),)
     db.commit()
-    flash("OBVESTILO: Udeleženec je odstranjen.")
+    flash("Udeleženec je odstranjen.", "success")
     return redirect(url_for("participants.index"))
