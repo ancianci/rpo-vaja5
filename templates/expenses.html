@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Stroški | PlanTogether{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+{% block content %}
+<h1>Upravljanje stroškov</h1>
+<div class="module-grid">
+  <section class="module-card"><h2>Skupni stroški {% if summary.event_id %}({{ summary.event_id }}){% endif %}</h2><p><strong>{{ "%.2f"|format(summary.total_amount) }} €</strong> ({{ summary.expense_count }} stroškov)</p></section>
+  <section class="module-card"><h2>Po plačnikih</h2>{% for pid, amt in summary.by_payer.items() %}<div>{{ summary.payer_names[pid] }}: <strong>{{ "%.2f"|format(amt) }} €</strong></div>{% else %}<p>Ni podatkov.</p>{% endfor %}</section>
+  <section class="module-card"><h2>Po kategorijah</h2>{% for c, amt in summary.by_category.items() %}<div>{{ c }}: <strong>{{ "%.2f"|format(amt) }} €</strong></div>{% else %}<p>Ni podatkov.</p>{% endfor %}</section>
+</div>
+<section class="module-card">
+  <h2>{% if edit_expense %}Uredi strošek #{{ edit_expense.id }}{% else %}Dodaj strošek{% endif %}</h2>
+  <form method="post" action="{{ url_for('expenses.expense_form_action', expense_id=edit_expense.id, action='edit') if edit_expense else url_for('expenses.expenses_page') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Dogodek *<select name="event_id" required>{% for ev in events %}<option value="{{ ev.id }}" {% if (edit_expense and edit_expense.event_id == ev.id) or filters.event_id == ev.id %}selected{% endif %}>{{ ev.title }} ({{ ev.id }})</option>{% endfor %}</select></label>
+    <label>Naziv *<input name="title" value="{{ edit_expense.title if edit_expense else '' }}" required></label>
+    <label>Znesek (€) *<input type="number" step="0.01" min="0.01" name="amount" value="{{ edit_expense.amount if edit_expense else '' }}" required></label>
+    <label>Plačnik *<select name="payer_id" required>{% for p in participants %}<option value="{{ p.user_id }}" {% if edit_expense and edit_expense.payer_id == p.user_id %}selected{% endif %}>{{ p.name }} ({{ p.event_id }})</option>{% endfor %}</select></label>
+    <label>Kategorija<select name="category">{% for c in categories %}<option value="{{ c }}" {% if edit_expense and edit_expense.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Datum<input type="date" name="expense_date" value="{{ edit_expense.expense_date if edit_expense else '' }}"></label>
+    <label>Opis<input name="description" value="{{ edit_expense.description if edit_expense else '' }}"></label>
+    <div><button type="submit">{% if edit_expense %}Shrani{% else %}Dodaj{% endif %}</button>{% if edit_expense %} <a href="{{ url_for('expenses.expenses_page') }}">Prekliči</a>{% endif %}</div>
+  </form>
+</section>
+<section class="module-card" style="margin-top:1rem;">
+  <h2>Filtriranje in seznam stroškov</h2>
+  <form method="get" action="{{ url_for('expenses.expenses_page') }}" style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+    <select name="event_id"><option value="">Vsi dogodki</option>{% for ev in events %}<option value="{{ ev.id }}" {% if filters.event_id == ev.id %}selected{% endif %}>{{ ev.title }}</option>{% endfor %}</select>
+    <select name="category"><option value="">Vse kategorije</option>{% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <select name="payer_id"><option value="">Vsi plačniki</option>{% for p in participants %}<option value="{{ p.user_id }}" {% if filters.payer_id == (p.user_id|string) %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+    <input name="q" placeholder="Iskanje" value="{{ filters.q }}">
+    <button type="submit">Filtriraj</button><a href="{{ url_for('expenses.expenses_page') }}">Počisti</a>
+  </form>
+  <table style="width:100%;border-collapse:collapse;">
+    <thead><tr><th>Dogodek</th><th>Naziv</th><th>Kategorija</th><th>Plačnik</th><th>Datum</th><th>Znesek</th><th>Dejanja</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.event_id }}</td><td>{{ e.title }}</td><td>{{ e.category }}</td>
+        <td><form method="post" action="{{ url_for('expenses.expense_form_action', expense_id=e.id, action='payer') }}" style="display:flex;gap:0.25rem;margin:0;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="payer_id">{% for p in participants if p.event_id == e.event_id %}<option value="{{ p.user_id }}" {% if p.user_id == e.payer_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select><button type="submit">OK</button></form></td>
+        <td>{{ e.expense_date }}</td><td><strong>{{ "%.2f"|format(e.amount) }} €</strong></td>
+        <td style="display:flex;gap:0.25rem;"><a href="{{ url_for('expenses.expenses_page', edit=e.id) }}">Uredi</a><form method="post" action="{{ url_for('expenses.expense_form_action', expense_id=e.id, action='delete') }}" style="margin:0;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Izbriši</button></form></td>
+      </tr>
+      {% else %}<tr><td colspan="7">Ni najdenih stroškov.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
