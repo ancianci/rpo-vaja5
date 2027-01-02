@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Udeleženci</h1>
+
+<form method="post">
+    <select name="event_id" required>
+        {% for event in events %}
+        <option value="{{ event.id }}">{{ event.title }} </option>
+        {% endfor %}
+    </select>
+    <input type="email" name="email" placeholder="E-naslov udeleženca" required>
+    <button>Dodaj</button>
+</form>
+
+{% for participant in participants %}
+<p>{{ participant.name }} - {{ participant.title }} ({{ participant.status }})</p>
+<form method="post" action="{{ url_for('participants.remove') }}">
+    <input type="hidden" name="event_id" value="{{ participant.event_id }}">
+    <input type="hidden" name="user_id" value="{{ participant.user_id }}">
+    <button>Odstrani</button>
+</form>
+{% else %}
+<p>Ni udeležencev.</p>
+{% endfor %}
+
+{% endblock %}

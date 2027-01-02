@@ -33,6 +33,9 @@ def create_app(test_config=None):
     app.register_blueprint(users_bp)
     app.register_blueprint(expenses_bp)
 
+    from participants import participants_bp
+    app.register_blueprint(participants_bp)
+
     # Zacetna stran aplikacije
     @app.context_processor
     def inject_available_endpoints():
